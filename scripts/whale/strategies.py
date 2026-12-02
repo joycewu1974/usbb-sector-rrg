@@ -372,8 +372,10 @@ def radar(res, strat=None):
         return "等待", "還沒出現新的底背馳", ""
 
     if strat == "MACD+KDJ 二次確認":
-        if last["J"] < 20 or (last["DEA"] - last["DIF"]) / max(abs(last["DEA"]), 1e-9) < 0.1 and last["DIF"] < last["DEA"]:
-            return "觀察", f"KDJ 的 J = {last['J']:.0f}，MACD 接近金叉", "等 J 翻上 + MACD 金叉"
+        if last["J"] < 20:
+            return "觀察", f"KDJ 的 J = {last['J']:.0f}，進入超賣區", "等 J 翻上 + MACD 金叉"
+        if (last["DEA"] - last["DIF"]) / max(abs(last["DEA"]), 1e-9) < 0.1 and last["DIF"] < last["DEA"]:
+            return "觀察", f"MACD 快要金叉（J = {last['J']:.0f}）", "等 MACD 金叉，且 3 天內 J 從 20 以下翻上"
         return "等待", f"J = {last['J']:.0f}，還沒到超賣區", ""
     return "等待", "", ""
 
