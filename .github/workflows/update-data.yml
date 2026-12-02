@@ -1,4 +1,4 @@
-name: 每日更新板塊輪動資料
+name: 每日更新板塊輪動資料＋大戶雷達
 
 on:
   schedule:
@@ -19,9 +19,13 @@ jobs:
           python-version: "3.12"
       - run: pip install "yfinance>=0.2.40" "pandas>=2.0"
       - run: python scripts/build_data.py
+      - name: 大戶雷達（失敗也不影響板塊輪動）
+        run: python scripts/build_whale.py
+        continue-on-error: true
       - name: 有變動才 commit
         run: |
           git config user.name "rrg-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/rrg.json
-          git diff --cached --quiet || (git commit -m "更新板塊輪動資料 $(date -u +%F)" && git push)
+          if [ -f data/whale_radar.json ]; then git add data/whale_radar.json; fi
+          git diff --cached --quiet || (git commit -m "更新板塊輪動資料＋大戶雷達 $(date -u +%F)" && git push)
