@@ -10,6 +10,7 @@ on:
     branches: [main, "claude/**"]
     paths:
       - "scripts/build_data.py"
+      - "scripts/build_breadth.py"
       - ".github/workflows/update-data.yml"
 
 permissions:
@@ -23,10 +24,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install "yfinance>=0.2.40" "pandas>=2.0"
+      - run: pip install "yfinance>=0.2.40" "pandas>=2.0" lxml
       - run: python scripts/build_data.py
       - name: 大戶雷達（失敗也不影響板塊輪動）
         run: python scripts/build_whale.py
+        continue-on-error: true
+      - name: 各產業漲跌家數（失敗也不影響板塊輪動）
+        run: python scripts/build_breadth.py
         continue-on-error: true
       - name: 有變動才 commit
         run: |
@@ -35,4 +39,6 @@ jobs:
           git add data/rrg.json
           if [ -f data/whale_radar.json ]; then git add data/whale_radar.json; fi
           if [ -f data/summer10y.json ]; then git add data/summer10y.json; fi
+          if [ -f data/breadth.json ]; then git add data/breadth.json; fi
+          if [ -f data/sp500_sectors.json ]; then git add data/sp500_sectors.json; fi
           git diff --cached --quiet || (git commit -m "更新板塊輪動資料＋大戶雷達 $(date -u +%F)" && git push)
